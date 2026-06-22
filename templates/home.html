@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智慧健康图书馆</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root { --green:#2e7d32; --green-light:#e8f5e9; --blue:#1565c0; --orange:#e65100; --text:#222; --text2:#555; --bg:#fdf8f0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Microsoft YaHei','PingFang SC',sans-serif; background:var(--bg); font-size:1.5rem; line-height:1.8; color:var(--text); }
+.navbar { background:var(--green)!important; padding:10px 0; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
+.navbar-brand { color:#fff!important; font-size:1.6rem!important; font-weight:700!important; letter-spacing:2px; }
+.nav-link { color:#fff!important; font-size:1.25rem!important; padding:10px 18px!important; border-radius:8px; font-weight:500; transition:all 0.2s ease!important; }
+.nav-link:hover { background:rgba(255,255,255,0.3)!important; transform:translateY(-1px); }
+.nav-link.active { background:rgba(255,255,255,0.35)!important; font-weight:600!important; box-shadow:0 0 12px rgba(255,255,255,0.2); }
+.mode-tag { background:#ff0; color:#333; padding:4px 14px; border-radius:20px; font-weight:700; font-size:1.05rem; }
+.container { max-width:1200px; margin:0 auto; padding:20px 16px; }
+
+/* 欢迎横幅 */
+.hero { background:linear-gradient(180deg, #e8f5e9 0%, #fff 50%, #fdf8f0 100%); border-radius:20px; padding:36px 28px; margin-bottom:20px; box-shadow:0 2px 16px rgba(0,0,0,0.05); text-align:center; border:2px solid #c8e6c9; }
+.hero h1 { font-size:1.8rem; font-weight:700; color:var(--text); margin:0 0 8px 0; }
+.hero .sub { color:var(--text2); font-size:1.25rem; }
+.badge-elderly { display:inline-block; background:var(--orange); color:#fff; padding:6px 18px; border-radius:20px; font-size:1.15rem; font-weight:600; margin:0 4px; }
+.badge-tag { display:inline-block; background:var(--blue); color:#fff; padding:5px 14px; border-radius:20px; font-size:1.05rem; font-weight:500; margin:0 3px; }
+
+/* 数字统计条 */
+.stat-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+.stat-item { background:#fff; border-radius:14px; padding:18px 16px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.04); border-bottom:4px solid var(--green); }
+.stat-item.c2 { border-bottom-color:var(--blue); }
+.stat-item.c3 { border-bottom-color:var(--orange); }
+.stat-item.c4 { border-bottom-color:#00838f; }
+.stat-item .num { font-size:2.4rem; font-weight:700; color:var(--green); line-height:1.2; }
+.stat-item.c2 .num { color:var(--blue); } .stat-item.c3 .num { color:var(--orange); } .stat-item.c4 .num { color:#00838f; }
+.stat-item .lbl { color:var(--text2); font-size:1.1rem; }
+
+@media (max-width:700px) { .stat-bar { grid-template-columns:repeat(2,1fr); } }
+
+/* 分区标题 */
+.section-title { font-size:1.45rem; font-weight:700; margin:22px 0 12px; padding-bottom:8px; border-bottom:3px solid var(--green-light); display:flex; justify-content:space-between; align-items:center; }
+.section-title .more { font-size:1.1rem; font-weight:400; color:var(--green); text-decoration:none; }
+.section-title .more:hover { text-decoration:underline; }
+
+/* 推荐卡片 */
+.recommend-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; margin-bottom:18px; }
+.rec-card { background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.04); transition:.2s; }
+.rec-card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+.rec-card .rec-header { padding:14px 18px; font-size:1.25rem; font-weight:700; border-bottom:1px solid #f0f0f0; display:flex; justify-content:space-between; align-items:center; }
+.rec-card .rec-header .count { font-size:1rem; color:#999; font-weight:400; }
+.rec-card .list-group-item { font-size:1.2rem; padding:12px 18px; border-bottom:1px solid #f5f5f5; transition:.15s; display:flex; justify-content:space-between; align-items:center; }
+.rec-card .list-group-item:hover { background:var(--green-light); cursor:pointer; }
+.rec-card .list-group-item .title { flex:1; }
+.rec-card .list-group-item .badge-sm { font-size:0.95rem; padding:3px 10px; border-radius:10px; font-weight:500; white-space:nowrap; }
+.badge-therapy { background:#fff3e0; color:var(--orange); }
+.badge-elderly-sm { background:var(--green-light); color:var(--green); }
+
+/* 图表区 */
+.charts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(450px,1fr)); gap:14px; margin-bottom:18px; }
+.chart-card { background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+.chart-card .chart-header { padding:14px 18px; font-size:1.25rem; font-weight:700; border-bottom:1px solid #f0f0f0; }
+.chart-card .chart-body { padding:8px; }
+.chart-box { width:100%; height:340px; }
+
+
+/* 空态 */
+.empty-state { text-align:center; padding:40px 20px; color:#bbb; }
+.empty-state .icon { font-size:3rem; display:block; margin-bottom:10px; }
+
+/* 加载骨架 */
+.skeleton { background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:8px; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg"><div class="container"><a class="navbar-brand" href="/home/">智慧健康图书馆</a>
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="nav"><div class="navbar-nav ms-auto align-items-lg-center">
+          <a class="nav-link d-inline-block active" href="/home/">首页</a>
+            <a class="nav-link d-inline-block" href="/books/">图书借阅</a>
+            <a class="nav-link d-inline-block" href="/health/">健康资讯</a>
+            <a class="nav-link d-inline-block" href="/api/therapy/page/">阅读疗法</a>
+            <a class="nav-link d-inline-block" href="/stats/">数据统计</a>
+            <a class="nav-link d-inline-block" href="/logout/">退出</a>
+<span class="mode-tag ms-2">老年版</span>
+</div></div>
+</div></nav>
+
+<div class="container">
+
+<!-- 欢迎横幅 -->
+<div class="hero">
+    <h1>
+      您好，{{ user.first_name|default:user.username }}
+      {% if user_layer.is_elderly %}
+        <span class="badge-elderly">{{ user_layer.layer_label }}</span>
+        {% for tag in user_layer.special_tags %}<span class="badge-tag">{{ tag }}</span>{% endfor %}
+      {% endif %}
+    </h1>
+    <p class="sub">
+      可借 <strong>{{ user_layer.max_borrow }}</strong> 本书 &middot; 借期 <strong>{{ user_layer.borrow_days }}</strong> 天
+      {% if user_layer.is_elderly %} &middot; <span style="color:var(--orange)">老年优待 +15天</span>{% endif %}
+    </p>
+  </div>
+        
+        <div class="stat-bar">
+          <div class="stat-item"><div class="num" id="v1">-</div><div class="lbl">老年用户</div></div>
+          <div class="stat-item c2"><div class="num" id="v2">-</div><div class="lbl">可借图书</div></div>
+          <div class="stat-item c3"><div class="num" id="v3">-</div><div class="lbl">健康资讯</div></div>
+          <div class="stat-item c4"><div class="num" id="v4">-</div><div class="lbl">疗愈活动</div></div>
+        </div>
+
+<!-- 个性化推荐 -->
+<div class="section-title">
+  {% if user_layer.is_elderly %}为您推荐{% else %}热门推荐{% endif %}
+  <a href="/books/" class="more">查看全部</a>
+</div>
+<div class="recommend-grid">
+  <div class="rec-card">
+    <div class="rec-header">推荐图书 <span class="count" id="book-count"></span></div>
+    <div id="rec-books"><div class="list-group-item text-muted">加载中...</div></div>
+  </div>
+  <div class="rec-card">
+    <div class="rec-header">健康资讯 <span class="count" id="article-count"></span></div>
+    <div id="rec-articles"><div class="list-group-item text-muted">加载中...</div></div>
+  </div>
+</div>
+
+<!-- 图表看板 -->
+<div class="section-title">数据看板</div>
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="chart-header">近30天借阅趋势</div>
+    <div class="chart-body"><div class="chart-box" id="chart-borrow"></div></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header">疗愈效果变化趋势</div>
+    <div class="chart-body"><div class="chart-box" id="chart-mood"></div></div>
+  </div>
+</div>
+
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// 数字卡片 — 聚合多个API
+function animateNum(el,target){var current=parseInt(el.textContent)||0;var step=Math.max(1,Math.abs(target-current)>>3);var timer=setInterval(function(){if(Math.abs(current-target)<=step){el.textContent=target;clearInterval(timer)}else{current+=target>current?step:-step;el.textContent=current}},40);}
+function loadStats(){
+  $.get('/api/analytics/charts/dashboard/',function(d){
+    $('#v1').text(0);setTimeout(function(){animateNum(document.getElementById("v1"),d.elderly_users||0)},200);
+    $('#v2').text(0);setTimeout(function(){animateNum(document.getElementById("v2"),d.available_books||d.total_books||0)},300);
+    $('#v4').text(0);setTimeout(function(){animateNum(document.getElementById("v4"),d.active_therapy_activities||0)},400);
+  });
+  $.get('/api/health/articles/',function(d){$('#v3').text(d.count||0);});
+}
+loadStats();
+
+// 统一使用与健康资讯页相同的API，保证内容一致
+function loadRecommend(){
+  // 图书推荐（疗愈书单优先）
+  $.get('/api/books/elderly-recommend/',function(d){
+    var html='';
+    if(d.results&&d.results.length){
+      html=d.results.slice(0,6).map(function(b){
+        return '<li class=list-group-item onclick="location.href=\'/books/\'" style=cursor:pointer><span class=title>'+b.title+' - '+b.author+'</span><span class=badge-sm '+(b.is_therapy_book?'badge-therapy':'badge-elderly-sm')+'>'+(b.is_therapy_book?'疗愈':'可借'+b.available_copies+'册')+'</span></li>';
+      }).join('');
+    }
+    $('#rec-books').html(html||'<li class=list-group-item>暂无推荐图书</li>');
+    $('#book-count').text((d.results||[]).length+'本');
+  }).fail(function(){$('#rec-books').html('<li class=list-group-item>加载失败</li>');});
+
+  // 资讯推荐 — 与健康资讯页完全一致的API
+  $.get('/api/health/articles/',function(d){
+    var html='';
+    if(d.results&&d.results.length){
+      html=d.results.slice(0,6).map(function(a){
+        var tags=(a.therapy_tags||[]).slice(0,2).map(function(t){return '<span class=badge-sm style=background:#fff3e0;color:#e65100;font-size:0.75rem>'+t+'</span>'}).join('');
+        return '<li class=list-group-item onclick="location.href=\'/health/\'" style=cursor:pointer><span class=title>'+a.title+'</span>'+tags+'</li>';
+      }).join('');
+    }
+    $('#rec-articles').html(html||'<li class=list-group-item>暂无资讯</li>');
+    $('#article-count').text((d.results||[]).length+'篇');
+  }).fail(function(){$('#rec-articles').html('<li class=list-group-item>加载失败</li>');});
+}
+loadRecommend();
+
+// 借阅趋势图
+var c1=echarts.init(document.getElementById('chart-borrow'));
+$.get('/api/analytics/charts/borrow-trend/',function(d){
+  c1.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{data:['借阅量','归还量','老年借阅'],bottom:0,textStyle:{fontSize:12}},
+    grid:{left:50,right:20,top:20,bottom:40},
+    xAxis:{type:'category',data:d.dates.map(function(x){return x.substring(5)}),axisLabel:{fontSize:10,rotate:30}},
+    yAxis:{type:'value',axisLabel:{fontSize:10}},
+    series:d.series.map(function(s){return{...s,type:'line',smooth:true,areaStyle:{opacity:0.08}}})
+  });
+});
+
+// 疗愈效果对比图
+var c2=echarts.init(document.getElementById('chart-mood'));
+$.get('/api/analytics/charts/therapy-mood-compare/',function(d){
+  if(d.recent_evaluations && d.recent_evaluations.length){
+    var data=d.recent_evaluations.slice(0,12).reverse();
+    c2.setOption({
+      tooltip:{trigger:'axis'},
+      legend:{data:['焦虑水平','睡眠质量','生活满意度'],bottom:0,textStyle:{fontSize:12}},
+      grid:{left:55,right:25,top:25,bottom:40},
+      xAxis:{type:'category',data:data.map(function(e){return e.username+'|'+e.date}),axisLabel:{fontSize:9,rotate:25}},
+      yAxis:{type:'value',name:'评分',min:0,max:10,axisLabel:{fontSize:10}},
+      series:[
+        {name:'焦虑水平',type:'line',data:data.map(function(e){return e.anxiety}),smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:'#e65100'}},
+        {name:'睡眠质量',type:'line',data:data.map(function(e){return e.sleep}),smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:'#2e7d32'}},
+        {name:'生活满意度',type:'line',data:data.map(function(e){return e.satisfaction}),smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:'#1565c0'}}
+      ],
+      graphic:[{type:'text',left:'center',top:8,style:{text:d.improvement>0?'改善 +'+d.improvement:'',fontSize:14,fontWeight:'bold',fill:'#2e7d32'}}]
+    });
+  } else {
+    c2.setOption({
+      graphic:[{type:'text',left:'center',top:'40%',style:{text:'参加疗愈活动后\\n这里将展示您的改善趋势',fontSize:15,fill:'#ccc',lineHeight:28}}]
+    });
+  }
+});
+
+// 窗口大小变化时重绘图表
+$(window).resize(function(){c1.resize();c2.resize();});
+</script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阅读疗法专区 - 智慧健康图书馆</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root { --green:#2e7d32; --green-light:#e8f5e9; --blue:#1565c0; --blue-light:#e3f2fd; --orange:#e65100; --orange-light:#fff3e0; --text:#222; --bg:#fdf8f0; --gray:#999; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Microsoft YaHei','PingFang SC',sans-serif; background:var(--bg); font-size:1.5rem; line-height:1.8; color:var(--text); }
+.navbar { background:var(--green)!important; padding:10px 0; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
+.navbar-brand { color:#fff!important; font-size:1.9rem!important;letter-spacing:3px;text-shadow:1px 1px 2px rgba(0,0,0,0.2); font-weight:700!important; }
+.nav-link { color:#fff!important; font-size:1.25rem!important; padding:10px 18px!important; border-radius:8px; font-weight:500; transition:all 0.2s ease!important; }
+.nav-link:hover { background:rgba(255,255,255,0.3)!important; transform:translateY(-1px); }
+.nav-link.active { background:rgba(255,255,255,0.35)!important; font-weight:600!important; box-shadow:0 0 12px rgba(255,255,255,0.2); }
+.container { max-width:1200px; margin:0 auto; padding:20px 16px; }
+.section-title { font-size:1.45rem; font-weight:700; margin:22px 0 12px; padding-bottom:8px; border-bottom:3px solid var(--green-light); }
+
+/* 三段式流程图 */
+.flow-container { position:relative; margin-bottom:28px; }
+.flow-steps { display:grid; grid-template-columns:1fr 40px 1fr 40px 1fr; align-items:start; gap:0; }
+.flow-step { background:#fff; border-radius:16px; padding:20px 16px; text-align:center; box-shadow:0 2px 12px rgba(0,0,0,0.06); position:relative; }
+.flow-step.active { box-shadow:0 4px 20px rgba(46,125,50,0.2); border:2px solid var(--green); }
+.flow-step .step-num { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.45rem; font-weight:700; color:#fff; margin:0 auto 10px; }
+.flow-step.s1 .step-num { background:var(--green); }
+.flow-step.s2 .step-num { background:var(--blue); }
+.flow-step.s3 .step-num { background:var(--orange); }
+.flow-step.active .step-num { transform:scale(1.15); }
+.flow-step h4 { font-size:1.25rem; font-weight:700; margin:4px 0; }
+.flow-step.s1 h4 { color:var(--green); } .flow-step.s2 h4 { color:var(--blue); } .flow-step.s3 h4 { color:var(--orange); }
+.flow-step .desc { font-size:1rem; color:var(--gray); line-height:1.5; }
+.flow-step .stage-count { font-size:2rem; font-weight:700; margin:6px 0; }
+.flow-step.s1 .stage-count { color:var(--green); } .flow-step.s2 .stage-count { color:var(--blue); } .flow-step.s3 .stage-count { color:var(--orange); }
+.flow-arrow { display:flex; align-items:center; justify-content:center; font-size:2rem; color:#ccc; }
+.flow-arrow.active { color:var(--green); }
+
+/* 内容区 */
+.grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:14px; margin-bottom:18px; }
+.grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:18px; }
+.card { border:none; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); margin-bottom:14px; overflow:hidden; }
+.card-header { background:#fff; font-size:1.25rem; font-weight:700; padding:14px 18px; border-bottom:1px solid #f0f0f0; display:flex; justify-content:space-between; align-items:center; }
+.card-header .badge { font-size:0.95rem; padding:4px 10px; border-radius:10px; }
+.card-header .badge.s1 { background:var(--green-light); color:var(--green); }
+.card-header .badge.s2 { background:var(--blue-light); color:var(--blue); }
+.card-header .badge.s3 { background:var(--orange-light); color:var(--orange); }
+.card-body { padding:14px 18px; }
+.list-group-item { font-size:1.2rem; padding:12px 16px; border-bottom:1px solid #f5f5f5; display:flex; justify-content:space-between; align-items:center; transition:.15s; }
+.list-group-item:hover { background:var(--green-light); }
+.list-group-item .info { flex:1; }
+.list-group-item .tag { font-size:0.95rem; padding:3px 10px; border-radius:10px; font-weight:500; white-space:nowrap; }
+.tag-green { background:var(--green-light); color:var(--green); }
+.tag-blue { background:var(--blue-light); color:var(--blue); }
+.tag-orange { background:var(--orange-light); color:var(--orange); }
+
+/* 图表 */
+.chart-box { width:100%; height:360px; }
+
+/* 按钮 */
+.btn { font-size:1.2rem!important; padding:12px 22px!important; border-radius:10px!important; font-weight:600!important; }
+.btn-primary { background:var(--green); border:none; color:#fff; }
+.btn-primary:hover { background:#1b5e20; }
+.btn-blue { background:var(--blue); color:#fff; border:none; }
+.btn-orange { background:var(--orange); color:#fff; border:none; }
+.form-control,.form-select { font-size:1.2rem!important; padding:12px!important; border-radius:10px!important; border:2px solid #ddd; }
+.form-label { font-weight:600; color:var(--text); font-size:1.15rem; margin-bottom:4px; }
+
+/* 进度条 */
+.progress-track { display:flex; gap:4px; margin:8px 0; }
+.progress-dot { width:12px; height:12px; border-radius:50%; background:#ddd; }
+.progress-dot.done { background:var(--green); }
+.progress-dot.current { background:var(--orange); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* 响应式 */
+@media (max-width:768px) {
+  .flow-steps { grid-template-columns:1fr; gap:12px; }
+  .flow-arrow { display:none; }
+}
+
+/* 加载骨架 */
+.skeleton{background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;min-height:20px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* 打印样式 */
+@media print{
+  .navbar,.tabs,.toolbar,.export-bar,.btn,.hero-actions{display:none!important}
+  body{font-size:14pt!important;background:#fff!important}
+  .card{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}
+  .container{max-width:100%!important;padding:0!important}
+}
+
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg"><div class="container">
+<a class="navbar-brand" href="/home/">智慧健康图书馆</a>
+<div class="ms-auto">
+          <a class="nav-link d-inline-block" href="/home/">首页</a>
+            <a class="nav-link d-inline-block" href="/books/">图书借阅</a>
+            <a class="nav-link d-inline-block" href="/health/">健康资讯</a>
+            <a class="nav-link d-inline-block active" href="/api/therapy/page/">阅读疗法</a>
+            <a class="nav-link d-inline-block" href="/stats/">数据统计</a>
+            <a class="nav-link d-inline-block" href="/logout/">退出</a>
+</div></div></nav>
+
+<div class="container">
+
+<!-- 三段式流程图 -->
+<div class="section-title">阅读疗法三段式应用路径</div>
+<div class="flow-container">
+<div class="flow-steps">
+  <div class="flow-step s1" id="stage1-card">
+    <div class="step-num">1</div>
+    <h4>资源筹备阶段</h4>
+    <div class="stage-count" id="s1-count">-</div>
+    <div class="desc">疗愈书单建设<br>空间布置<br>馆员培训</div>
+  </div>
+  <div class="flow-arrow" id="arrow1">&#8594;</div>
+  <div class="flow-step s2" id="stage2-card">
+    <div class="step-num">2</div>
+    <h4>活动开展阶段</h4>
+    <div class="stage-count" id="s2-count">-</div>
+    <div class="desc">读书分享会<br>怀旧故事分享<br>正念阅读</div>
+  </div>
+  <div class="flow-arrow" id="arrow2">&#8594;</div>
+  <div class="flow-step s3" id="stage3-card">
+    <div class="step-num">3</div>
+    <h4>效果反馈阶段</h4>
+    <div class="stage-count" id="s3-count">-</div>
+    <div class="desc">心理测评<br>行为追踪<br>长效回访</div>
+  </div>
+</div>
+</div>
+
+<!-- 用户疗愈进度 -->
+<div id="user-progress" style="background:#fff;border-radius:14px;padding:16px 20px;margin-bottom:18px;box-shadow:0 2px 12px rgba(0,0,0,0.06);"></div>
+
+<!-- 阶段1：疗愈书单 -->
+<div class="section-title">
+  阶段一：疗愈书单推荐
+  <span class="badge s1" style="font-size:1.05rem;">资源筹备</span>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-header">按疗愈维度浏览</div><div class="card-body">
+    <div class="grid-3" id="dim-books"><span class="text-muted">加载中...</span></div>
+  </div></div>
+  <div class="card"><div class="card-header">
+    为您推荐
+    <button class="btn btn-sm" style="background:var(--green);color:#fff;font-size:1.05rem!important;" onclick="loadTherapyBooks()">刷新</button>
+  </div><div class="card-body"><div id="therapy-books"><span class="text-muted">加载中...</span></div></div></div>
+</div>
+
+<!-- 阶段2：活动 -->
+<div class="section-title">
+  阶段二：疗愈活动
+  <span class="badge s2" style="font-size:1.05rem;">活动开展</span>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-header">近期活动列表</div>
+    <div id="therapy-acts"><div class="card-body text-muted">加载中...</div></div></div>
+  <div class="card"><div class="card-header">活动报名</div><div class="card-body">
+    <select class="form-select mb-3" id="act-select"><option>选择活动...</option></select>
+    <div class="row mb-2"><div class="col-6"><label class="form-label">当前情绪(1-10)</label><input class="form-control" id="pre-mood" type="number" min="1" max="10" placeholder="例:5"></div>
+    <div class="col-6"><label class="form-label">睡眠质量(1-10)</label><input class="form-control" id="pre-sleep" type="number" min="1" max="10" placeholder="例:4"></div></div>
+    <button class="btn btn-blue w-100" onclick="register()">确认报名</button>
+  </div></div>
+</div>
+
+<!-- 阶段3：评测 -->
+<div class="section-title">
+  阶段三：疗愈效果评测
+  <span class="badge s3" style="font-size:1.05rem;">效果反馈</span>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-header">提交评测</div><div class="card-body">
+    <select class="form-select mb-3" id="eval-join"><option>选择已参加的活动...</option></select>
+    <div class="row"><div class="col-6 mb-2"><label class="form-label">焦虑水平(1-10)</label><input class="form-control" id="anxiety" placeholder="分数越高越焦虑"></div>
+    <div class="col-6 mb-2"><label class="form-label">睡眠质量(1-10)</label><input class="form-control" id="sleep" placeholder="分数越高越好"></div></div>
+    <div class="row"><div class="col-6 mb-2"><label class="form-label">孤独感(1-10)</label><input class="form-control" id="lonely" placeholder="分数越高越孤独"></div>
+    <div class="col-6 mb-2"><label class="form-label">生活满意度(1-10)</label><input class="form-control" id="satis" placeholder="分数越高越满意"></div></div>
+    <div class="row"><div class="col-6 mb-2"><label class="form-label">社会参与(1-10)</label><input class="form-control" id="social" placeholder="参与意愿"></div>
+    <div class="col-6 mb-2"><label class="form-label">评测时机</label><select class="form-select" id="eval-timing"><option value="post_test">活动后即时</option><option value="week1_follow">1周回访</option><option value="month1_follow">1月回访</option><option value="month3_follow">3月回访</option></select></div></div>
+    <textarea class="form-control mb-3" id="feedback" rows="2" placeholder="您的感受（选填）"></textarea>
+    <button class="btn btn-orange w-100" onclick="submitEval()">提交评测</button>
+  </div></div>
+  <div class="card"><div class="card-header">我的疗愈效果对比</div>
+    <div class="card-body"><div class="chart-box" id="chart-compare"></div></div></div>
+</div>
+
+<!-- 底部：书籍推荐 + 活动推荐联动 -->
+<div class="grid-2">
+  <div class="card"><div class="card-header">我的评测历史</div>
+    <div id="eval-history"><div class="card-body text-muted">加载中...</div></div></div>
+  <div class="card"><div class="card-header">我的参与足迹</div>
+    <div id="my-joins"><div class="card-body text-muted">加载中...</div></div></div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ===== 初始化：加载全量数据 =====
+function loadAll(){
+  loadStageStats();
+  loadMyProgress();
+  loadTherapyBooks();
+  loadActivities();
+  loadMyJoins();
+  loadEvalHistory();
+  loadChart();
+}
+loadAll();
+
+// 三段式数字
+function loadStageStats(){
+  $.get('/api/analytics/charts/dashboard/',function(d){
+    $('#s1-count').text(d.elderly_users||0);  // 疗愈书单数用老年用户数示意
+    $('#s2-count').text(d.active_therapy_activities||0);
+    $('#s3-count').text(d.total_evaluations||0);
+  });
+}
+
+// 用户个人疗愈进度
+function loadMyProgress(){
+  $.get('/api/therapy/my-activities/',function(d){
+    var registered=d.results.filter(function(j){return j.join_status==='registered'}).length;
+    var attended=d.results.filter(function(j){return j.join_status==='attended'}).length;
+    var hasEval=d.results.filter(function(j){return j.has_evaluation}).length;
+    var dots=[0,0,0];
+    if(d.results.length>0) dots[0]=1;      // 参与了=阶段2完成
+    if(attended>0) dots[1]=1;               // 签到=阶段3可开始
+    if(hasEval>0) dots[2]=1;                // 提交评测=闭环完成
+    var html='<strong>您的疗愈旅程</strong> &nbsp;';
+    html+='<span style=margin:0 8px;>报名'+registered+'次</span> <span class="progress-track" style=display:inline-flex;vertical-align:middle;>';
+    var labels=['资源筹备','活动开展','效果反馈'];
+    dots.forEach(function(d,i){
+      html+='<span class="progress-dot '+(d?'done':'')+'" title="'+labels[i]+'" style=margin:0 2px;></span>';
+    });
+    html+='</span> <span style=color:var(--orange);>已完成 '+dots.filter(function(x){return x}).length+'/3 阶段</span>';
+    if(dots[2]) html+=' <span style=color:var(--green);font-weight:700;>疗愈闭环达成!</span>';
+    $('#user-progress').html(html);
+  });
+}
+
+// 阶段1：疗愈书单
+function loadTherapyBooks(){
+  $.get('/api/therapy/books/recommend/',function(d){
+    var html='';
+    if(d.results && d.results.length){
+      d.results.slice(0,6).forEach(function(b){
+        html+='<div class=list-group-item><div class=info><strong>'+b.title+'</strong><br><small class=text-muted>'+b.primary_dimension_display+' | '+(b.has_large_print?'大字版':'')+(b.has_audio?' | 有声版':'')+' | 评分:'+b.feedback_score+'</small></div><span class="tag tag-green">疗愈</span></div>';
+      });
+    }else{html='<div class=list-group-item>暂无推荐，请先完善偏好信息</div>';}
+    $('#therapy-books').html(html);
+
+    // 按维度分组
+    var dims={};
+    (d.results||[]).forEach(function(b){
+      var dim=b.primary_dimension_display||'其他';
+      if(!dims[dim]) dims[dim]=[];
+      dims[dim].push(b.title);
+    });
+    var dimHtml='';
+    Object.keys(dims).forEach(function(k){
+      dimHtml+='<div style=padding:8px;margin-bottom:8px;background:var(--green-light);border-radius:8px;><strong>'+k+'</strong> ('+dims[k].length+'本)</div>';
+    });
+    $('#dim-books').html(dimHtml||'<span class=text-muted>暂无数据</span>');
+  });
+}
+
+// 阶段2：活动
+function loadActivities(){
+  $.get('/api/therapy/activities/',function(d){
+    var html='';
+    (d.results||[]).slice(0,5).forEach(function(a){
+      html+='<div class=list-group-item><div class=info><strong>'+a.title+'</strong><br><small class=text-muted>'+a.start_time.substring(0,16)+' | '+a.location+' | 余'+a.available_slots+'席 | '+a.activity_type_display+'</small></div>'+(a.is_full?'<span class="tag tag-orange">已满</span>':'<span class="tag tag-blue">可报名</span>')+'</div>';
+    });
+    $('#therapy-acts').html(html||'<div class=card-body>暂无活动</div>');
+    $('#act-select').html('<option value=>选择活动...</option>'+(d.results||[]).map(function(a){return '<option value='+a.id+'>'+a.title+' ('+a.available_slots+'席)</option>';}).join(''));
+  });
+}
+
+// 我的报名
+function loadMyJoins(){
+  $.get('/api/therapy/my-activities/',function(d){
+    var html='';
+    (d.results||[]).slice(0,8).forEach(function(j){
+      var cls=j.join_status==='attended'?'tag-green':j.join_status==='registered'?'tag-blue':'tag-orange';
+      html+='<div class=list-group-item><span class=info>'+j.activity_title+'</span><span class="tag '+cls+'">'+j.join_status+'</span></div>';
+    });
+    $('#my-joins').html(html||'<div class=card-body>暂无参与记录</div>');
+  });
+}
+
+// 评测历史
+function loadEvalHistory(){
+  $.get('/api/therapy/evaluation/history/',function(d){
+    var html='';
+    (d.results||[]).slice(0,8).forEach(function(e){
+      var imp=e.overall_improvement||0;
+      html+='<div class=list-group-item><span class=info>'+e.eval_timing_display+' | 焦虑:'+(e.anxiety_score||'-')+' 睡眠:'+(e.sleep_quality_score||'-')+'</span><span class="tag '+(imp>20?'tag-green':'tag-blue')+'">改善:'+imp+'%</span></div>';
+    });
+    $('#eval-history').html(html||'<div class=card-body>暂无评测记录</div>');
+  });
+}
+
+// 报名
+function register(){
+  var aid=$('#act-select').val(); if(!aid){alert('请选择活动');return;}
+  $.post('/api/therapy/activities/register/',{
+    activity_id:aid, pre_mood_score:$('#pre-mood').val(), pre_sleep_quality:$('#pre-sleep').val(),
+  },function(d){alert(d.message); loadAll();}).fail(function(x){alert(x.responseJSON?.error||'报名失败')});
+}
+
+// 评测
+function submitEval(){
+  var jid=$('#eval-join').val();
+  $.post('/api/therapy/evaluation/submit/',{
+    activity_join_id:jid, eval_timing:$('#eval-timing').val(),
+    anxiety_score:$('#anxiety').val(), sleep_quality_score:$('#sleep').val(),
+    loneliness_score:$('#lonely').val(), life_satisfaction_score:$('#satis').val(),
+    social_engagement_score:$('#social').val(), open_feedback:$('#feedback').val(),
+  },function(d){alert('评测提交成功! 综合改善:'+d.overall_improvement+'%'); loadAll();})
+  .fail(function(x){alert(x.responseJSON?.error||'提交失败')});
+}
+
+// 图表
+function loadChart(){
+  var c=echarts.init(document.getElementById('chart-compare'));
+  $.get('/api/analytics/charts/therapy-mood-compare/',function(d){
+    if(d.recent_evaluations && d.recent_evaluations.length){
+      var data=d.recent_evaluations.slice(0,12).reverse();
+      c.setOption({
+        tooltip:{trigger:'axis'}, legend:{data:['焦虑','睡眠','满意度'],bottom:0,textStyle:{fontSize:12}},
+        grid:{left:55,right:25,top:20,bottom:40},
+        xAxis:{type:'category',data:data.map(function(e){return e.date}),axisLabel:{fontSize:10}},
+        yAxis:{type:'value',max:10},
+        series:[
+          {name:'焦虑',type:'line',data:data.map(function(e){return e.anxiety}),smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:'#e65100'}},
+          {name:'睡眠',type:'line',data:data.map(function(e){return e.sleep}),smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:'#2e7d32'}},
+          {name:'满意度',type:'line',data:data.map(function(e){return e.satisfaction}),smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:3,color:'#1565c0'}},
+        ]
+      });
+    }else{
+      c.setOption({graphic:[{type:'text',left:'center',top:'40%',style:{text:'参加活动并提交评测后\n这里将显示您的疗愈改善趋势',fontSize:14,fill:'#ccc',lineHeight:26}}]});
+    }
+  });
+}
+</script>
+</body>
+</html>

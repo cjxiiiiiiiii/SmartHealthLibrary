@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图书借阅 - 智慧健康图书馆</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+<style>
+:root { --green:#2e7d32; --green-light:#e8f5e9; --text:#222; --bg:#fdf8f0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Microsoft YaHei','PingFang SC',sans-serif; background:var(--bg); font-size:1.5rem; line-height:1.8; color:var(--text); }
+.navbar { background:var(--green)!important; padding:12px 0; box-shadow:0 2px 8px rgba(0,0,0,0.15); }
+.navbar-brand { color:#fff!important; font-size:1.9rem!important;letter-spacing:3px;text-shadow:1px 1px 2px rgba(0,0,0,0.2); font-weight:700!important; }
+.nav-link { color:#fff!important; font-size:1.25rem!important; padding:10px 18px!important; border-radius:8px; font-weight:500; transition:all 0.2s ease!important; }
+.nav-link:hover { background:rgba(255,255,255,0.3)!important; transform:translateY(-1px); }
+.nav-link.active { background:rgba(255,255,255,0.35)!important; font-weight:600!important; box-shadow:0 0 12px rgba(255,255,255,0.2); }
+.container { max-width:1200px; margin:0 auto; padding:24px 16px; }
+.section-title { font-size:1.55rem; font-weight:700; margin-bottom:16px; color:var(--text); }
+/* 搜索工具栏 - 大控件 */
+.toolbar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+.toolbar select,.toolbar input { padding:14px 16px; border:2px solid #ccc; border-radius:10px; font-size:1.25rem; background:#fff; }
+.toolbar input { flex:1; min-width:200px; }
+.toolbar select { min-width:140px; }
+.btn { font-size:1.25rem!important; padding:14px 24px!important; border-radius:10px!important; font-weight:600!important; }
+.btn-search { background:var(--green); color:#fff; border:none; }
+.btn-search:hover { background:#1b5e20; }
+.btn-elderly { background:#e65100; color:#fff; border:none; }
+.btn-elderly:hover { background:#bf360c; }
+/* 图书卡片 */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; }
+.card { border:none; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); overflow:hidden; border-left:5px solid var(--green); transition:transform .15s; }
+.card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,0.1); }
+.card-body { padding:20px 22px; }
+.card h5 { font-size:1.5rem; font-weight:700; color:var(--text); margin-bottom:4px; }
+.card .author { color:#777; font-size:1.15rem; margin-bottom:8px; }
+.card .meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.badge { font-size:1.05rem!important; padding:5px 12px!important; border-radius:8px!important; }
+.badge-ok { background:var(--green-light); color:var(--green); }
+.badge-full { background:#fff3e0; color:#e65100; }
+.btn-borrow { width:100%; padding:14px; border:none; border-radius:10px; font-size:1.25rem; font-weight:700; cursor:pointer; background:var(--green); color:#fff; transition:.2s; }
+.btn-borrow:hover:not(:disabled) { background:#1b5e20; }
+.btn-borrow:disabled { background:#ccc; cursor:default; }
+.toast-msg { position:fixed; top:20px; right:20px; padding:16px 28px; border-radius:12px; color:#fff; font-weight:700; font-size:1.25rem; z-index:9999; display:none; }
+.toast-msg.ok { background:var(--green); }
+.toast-msg.err { background:#c62828; }
+
+/* 加载骨架 */
+.skeleton{background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;min-height:20px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* 打印样式 */
+@media print{
+  .navbar,.tabs,.toolbar,.export-bar,.btn,.hero-actions{display:none!important}
+  body{font-size:14pt!important;background:#fff!important}
+  .card{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}
+  .container{max-width:100%!important;padding:0!important}
+}
+
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg"><div class="container">
+<a class="navbar-brand" href="/home/">智慧健康图书馆</a>
+<div class="ms-auto">
+          <a class="nav-link d-inline-block" href="/home/">首页</a>
+            <a class="nav-link d-inline-block active" href="/books/">图书借阅</a>
+            <a class="nav-link d-inline-block" href="/health/">健康资讯</a>
+            <a class="nav-link d-inline-block" href="/api/therapy/page/">阅读疗法</a>
+            <a class="nav-link d-inline-block" href="/stats/">数据统计</a>
+            <a class="nav-link d-inline-block" href="/logout/">退出</a>
+</div></div></nav>
+
+<div class="container">
+  <div class="section-title">图书借阅</div>
+  <p style="color:#555;margin-bottom:16px;">每本借期 <strong>{{ user_layer.borrow_days }}天</strong>，最多同时借 <strong>{{ user_layer.max_borrow }}</strong> 本</p>
+
+  <div class="toolbar">
+    <select id="cat" onchange="loadBooks()">
+      <option value="">全部分类</option>
+      <option value="health">健康养生</option><option value="medical">医学典籍</option>
+      <option value="exercise">运动健身</option><option value="diet">饮食营养</option>
+      <option value="psych">心理健康</option><option value="literature">文学艺术</option>
+    </select>
+    <input id="q" placeholder="搜索书名或作者..." onchange="loadBooks()">
+    <button class="btn btn-search" onclick="loadBooks()">搜索</button>
+    <button class="btn btn-elderly" onclick="loadBooks('/api/books/elderly-recommend/')">老年推荐</button>
+  </div>
+
+  <div class="grid" id="list"><p style="text-align:center;padding:40px;color:#999;">加载中...</p></div>
+</div>
+<div class="toast-msg" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toast(m,t){ var e=$('#toast'); e.text(m).attr('class','toast-msg '+t).show(); setTimeout(function(){e.fadeOut(400)},3000); }
+function loadBooks(url){
+  if(!url){ url='/api/books/list/'; var p=new URLSearchParams(); var c=$('#cat').val(),q=$('#q').val(); if(c)p.set('category',c); if(q)p.set('search',q); url+='?'+p.toString(); }
+  $.get(url,function(d){
+    var h='';
+    d.results.forEach(function(b){
+      h+='<div class=card><div class=card-body><h5>'+b.title+'</h5><div class=author>'+b.author+' | '+b.category_display+'</div><div class=meta><span class="badge '+(b.is_available?'badge-ok':'badge-full')+'">'+(b.is_available?'可借 '+b.available_copies+' 册':'已借完')+'</span>'+(b.is_therapy_book?'<span class="badge badge-ok">疗愈书单</span>':'')+'<span class=badge style=background:#e3f2fd>共'+b.total_copies+'册</span></div><button class=btn-borrow '+(b.is_available?'onclick=borrow('+b.id+',\''+b.title.replace(/'/g,'')+'\')':'disabled')+'>'+(b.is_available?'借阅此书':'暂不可借')+'</button></div></div>';
+    });
+    $('#list').html(h||'<p style=text-align:center;padding:40px;color:#999>暂无图书</p>');
+  });
+}
+function borrow(id,title){
+  if(!confirm('确认借阅《'+title+'》？借期：'+{{ user_layer.borrow_days }}+'天'))return;
+  $.post('/api/borrows/borrow-book/',{book_id:id},function(d){toast('借阅成功! 应还日期:'+d.due_date,'ok');loadBooks();}).fail(function(x){toast(x.responseJSON?.error||'借阅失败','err')});
+}
+loadBooks();
+</script>
+</body>
+</html>

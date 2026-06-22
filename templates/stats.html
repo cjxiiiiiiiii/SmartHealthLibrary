@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据统计 - 智慧健康图书馆</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--green:#2e7d32;--green-light:#e8f5e9;--blue:#1565c0;--orange:#e65100;--text:#222;--bg:#fdf8f0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei',sans-serif;background:var(--bg);font-size:1.35rem;line-height:1.8;color:var(--text)}
+.navbar{background:var(--green)!important;padding:10px 0;box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+.navbar-brand{color:#fff!important;font-size:1.9rem!important;letter-spacing:3px;text-shadow:1px 1px 2px rgba(0,0,0,0.2);font-weight:700!important;transition:opacity 0.3s ease}.navbar-brand:hover{opacity:0.85}
+.nav-link { color:#fff!important; font-size:1.25rem!important; padding:10px 18px!important; border-radius:8px; font-weight:500; transition:all 0.2s ease!important; }
+.nav-link:hover { background:rgba(255,255,255,0.3)!important; transform:translateY(-1px); }
+.nav-link.active { background:rgba(255,255,255,0.35)!important; font-weight:600!important; box-shadow:0 0 12px rgba(255,255,255,0.2); }
+.container{max-width:1400px;margin:0 auto;padding:20px 16px}
+.section-title{font-size:1.45rem;font-weight:700;margin:18px 0 12px;padding-bottom:8px;border-bottom:3px solid var(--green-light)}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:14px;padding:18px 14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.04);border-bottom:4px solid var(--green)}
+.stat-card.c2{border-bottom-color:var(--blue)}.stat-card.c3{border-bottom-color:var(--orange)}.stat-card.c4{border-bottom-color:#00838f}
+.stat-card .num{font-size:2.2rem;font-weight:700;color:var(--green);line-height:1.2}
+.stat-card.c2 .num{color:var(--blue)}.stat-card.c3 .num{color:var(--orange)}.stat-card.c4 .num{color:#00838f}
+.stat-card .lbl{color:var(--text);font-size:1.05rem;margin-top:2px}
+.export-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.export-bar a{padding:12px 20px;border-radius:10px;text-decoration:none;color:#fff;font-weight:600;font-size:1.05rem;transition:.2s}
+.export-bar .csv{background:var(--green)}.export-bar .csv:hover{background:#1b5e20}
+.export-bar .xls{background:var(--blue)}.export-bar .xls:hover{background:#0d47a1}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(500px,1fr));gap:14px;margin-bottom:14px}
+.chart-card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,0.04);overflow:hidden}
+.chart-card h3{padding:14px 18px;font-size:1.2rem;font-weight:700;border-bottom:1px solid #f0f0f0;margin:0}
+.chart-box{width:100%;height:360px}
+
+/* 加载骨架 */
+.skeleton{background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;min-height:20px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* 打印样式 */
+@media print{
+  .navbar,.tabs,.toolbar,.export-bar,.btn,.hero-actions{display:none!important}
+  body{font-size:14pt!important;background:#fff!important}
+  .card{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}
+  .container{max-width:100%!important;padding:0!important}
+}
+
+</style></head><body>
+<nav class="navbar navbar-expand-lg"><div class="container">
+<a class="navbar-brand" href="/home/">智慧健康图书馆</a>
+<div class="ms-auto">
+<a class="nav-link d-inline-block" href="/home/">首页</a>
+<a class="nav-link d-inline-block" href="/books/">图书借阅</a>
+<a class="nav-link d-inline-block" href="/health/">健康资讯</a>
+<a class="nav-link d-inline-block" href="/api/therapy/page/">阅读疗法</a>
+<a class="nav-link d-inline-block active" href="/stats/">数据统计</a>
+<a class="nav-link d-inline-block" href="/logout/">退出</a>
+</div></div></nav>
+
+<div class="container">
+<h2 class="section-title">科研数据可视化中心</h2>
+<p style="color:#999;margin-bottom:12px;font-size:1.1rem;">系统自动采集用户行为数据，所有图表基于实时API生成，支持导出至SPSS/R/Python</p>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="num" id="s1">--</div><div class="lbl">行为日志总量</div></div>
+  <div class="stat-card c2"><div class="num" id="s2">--</div><div class="lbl">日均访问</div></div>
+  <div class="stat-card c3"><div class="num" id="s3">--</div><div class="lbl">文章阅读</div></div>
+  <div class="stat-card c4"><div class="num" id="s4">--</div><div class="lbl">疗愈行为</div></div>
+</div>
+
+<div class="export-bar">
+  <a href="/api/analytics/export/behavior-csv/" class="csv">行为日志 CSV</a>
+  <a href="/api/analytics/export/therapy-dataset/" class="csv">疗愈测评数据集 CSV</a>
+  <a href="/api/analytics/export/elderly-basic/" class="xls">老年基础数据 Excel</a>
+  <a href="/api/books/export/elderly-books/" class="xls">老年借阅数据 Excel</a>
+</div>
+
+<div class="charts-grid">
+  <div class="chart-card"><h3>近30天借阅趋势</h3><div class="chart-box" id="c1"></div></div>
+  <div class="chart-card"><h3>24小时行为分布</h3><div class="chart-box" id="c2"></div></div>
+  <div class="chart-card"><h3>老年用户年龄分层</h3><div class="chart-box" id="c3"></div></div>
+  <div class="chart-card"><h3>健康资讯分类统计</h3><div class="chart-box" id="c4"></div></div>
+  <div class="chart-card"><h3>疗愈活动参与度</h3><div class="chart-box" id="c5"></div></div>
+  <div class="chart-card"><h3>疗愈前后情绪对比</h3><div class="chart-box" id="c6"></div></div>
+  <div class="chart-card"><h3>城乡老年用户分布</h3><div class="chart-box" id="c7"></div></div>
+  <div class="chart-card"><h3>用户活跃度排行</h3><div class="chart-box" id="c8"></div></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(function(){
+  var charts = {};
+  ['c1','c2','c3','c4','c5','c6','c7','c8'].forEach(function(id){
+    try { charts[id] = echarts.init(document.getElementById(id)); } catch(e){}
+  });
+
+  function loadSummary(){
+    $.get('/api/analytics/charts/user-summary/',function(us){
+      document.getElementById('s1').textContent = us.total_logs || 0;
+      document.getElementById('s2').textContent = us.avg_daily || 0;
+      document.getElementById('s3').textContent = us.article_reads || 0;
+      document.getElementById('s4').textContent = us.therapy_logs || 0;
+    });
+  }
+  loadSummary();
+
+  function renderChart(id, opt){
+    if (charts[id]) try { charts[id].setOption(opt); } catch(e){}
+  }
+
+  $.get('/api/analytics/charts/borrow-trend/',function(d){
+    renderChart('c1',{tooltip:{trigger:'axis'},legend:{data:['借阅','归还','老年借阅'],bottom:0},grid:{left:50,right:20,top:20,bottom:35},xAxis:{type:'category',data:d.dates.map(function(x){return x.substring(5)}),axisLabel:{fontSize:10,rotate:30}},yAxis:{type:'value'},series:d.series.map(function(s){return{name:s.name,type:'line',data:s.data,smooth:true,areaStyle:{opacity:0.08}}})});
+  });
+
+  $.get('/api/analytics/charts/hourly-distribution/',function(d){
+    renderChart('c2',{tooltip:{trigger:'axis'},legend:{data:['全部','疗愈'],bottom:0},grid:{left:50,right:20,top:20,bottom:35},xAxis:{type:'category',data:d.hours.map(function(h){return h+':00'})},yAxis:{type:'value'},series:d.series.map(function(s){return{name:s.name,type:'bar',data:s.data,barGap:'10%'}})});
+  });
+
+  $.get('/api/analytics/charts/age-distribution/',function(d){
+    renderChart('c3',{tooltip:{trigger:'item'},series:[{type:'pie',radius:['45%','75%'],data:d,label:{fontSize:12}}]});
+  });
+
+  $.get('/api/analytics/charts/article-category/',function(d){
+    renderChart('c4',{tooltip:{trigger:'item'},series:[{type:'pie',radius:'55%',data:d,label:{fontSize:11}}]});
+  });
+
+  $.get('/api/analytics/charts/therapy-participation/',function(d){
+    if(d&&d.length){
+      renderChart('c5',{tooltip:{trigger:'axis'},grid:{left:120,right:20,top:10,bottom:20},xAxis:{type:'value'},yAxis:{type:'category',data:d.map(function(x){return x.name.substring(0,16)}).reverse(),axisLabel:{fontSize:10}},series:[{type:'bar',data:d.map(function(x){return x.value}).reverse(),color:'#1565c0'}]});
+    }
+  });
+
+  $.get('/api/analytics/charts/therapy-mood-compare/',function(d){
+    if(d.recent_evaluations&&d.recent_evaluations.length){
+      var data=d.recent_evaluations.slice(0,12).reverse();
+      renderChart('c6',{tooltip:{trigger:'axis'},legend:{data:['焦虑','睡眠','满意度'],bottom:0},grid:{left:55,right:20,top:20,bottom:35},xAxis:{type:'category',data:data.map(function(e){return e.date}),axisLabel:{fontSize:10}},yAxis:{type:'value',max:10},series:[{name:'焦虑',type:'line',data:data.map(function(e){return e.anxiety}),smooth:true,lineStyle:{width:3,color:'#e65100'}},{name:'睡眠',type:'line',data:data.map(function(e){return e.sleep}),smooth:true,lineStyle:{width:3,color:'#2e7d32'}},{name:'满意度',type:'line',data:data.map(function(e){return e.satisfaction}),smooth:true,lineStyle:{width:3,color:'#1565c0'}}]});
+    }
+  });
+
+  $.get('/api/analytics/charts/urban-rural/',function(d){
+    renderChart('c7',{tooltip:{trigger:'item'},series:[{type:'pie',radius:'55%',data:d,label:{fontSize:12}}]});
+  });
+
+  $.get('/api/analytics/charts/user-activity/',function(d){
+    if(d&&d.length){
+      renderChart('c8',{tooltip:{trigger:'axis'},legend:{data:['总访问','文章','图书'],bottom:0},grid:{left:60,right:20,top:20,bottom:35},xAxis:{type:'category',data:d.slice(0,10).map(function(u){return u.user__username}),axisLabel:{fontSize:9,rotate:30}},yAxis:{type:'value'},series:[{name:'总访问',type:'bar',data:d.slice(0,10).map(function(u){return u.total_visits})},{name:'文章',type:'bar',data:d.slice(0,10).map(function(u){return u.articles||u.article_reads||0})},{name:'图书',type:'bar',data:d.slice(0,10).map(function(u){return u.books||u.book_views||0})}]});
+    }
+  });
+});
+</script></body></html>

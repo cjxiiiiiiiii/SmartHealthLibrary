@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智慧健康图书馆 - 登录</title>
+<link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+<style>
+/* 老年友好设计：大字号、高对比度、大点击区域、暖色调 */
+:root {
+  --green-dark: #1b5e20; --green: #2e7d32; --warm-bg: #fdf8f0;
+  --text-dark: #222; --text-gray: #444; --border: #555;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Microsoft YaHei','PingFang SC',sans-serif;
+  background: linear-gradient(180deg, #e8f5e9 0%, #fdf8f0 100%);
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; line-height:1.8;
+}
+.login-box {
+  background:#fff; border-radius:16px; padding:44px 36px;
+  box-shadow:0 6px 30px rgba(0,0,0,0.12); width:440px; max-width:94%;
+  border:2px solid #c8e6c9;
+}
+.login-box h2 { text-align:center; color:var(--green-dark); font-size:1.8rem; font-weight:700; margin-bottom:4px; }
+.login-box .sub { text-align:center; color:#777; font-size:1.15rem; margin-bottom:28px; }
+.login-box label { display:block; margin:18px 0 6px; color:var(--text-dark); font-weight:700; font-size:1.25rem; }
+.login-box input {
+  width:100%; padding:16px 18px; border:2px solid #ccc; border-radius:10px;
+  font-size:1.5rem; transition:border .3s; background:#fafafa;
+}
+.login-box input:focus { outline:none; border-color:var(--green); background:#fff; box-shadow:0 0 0 4px rgba(46,125,50,0.15); }
+.login-box .btn-login {
+  width:100%; padding:16px; background:var(--green); color:#fff;
+  border:none; border-radius:10px; font-size:1.45rem; font-weight:700;
+  margin-top:28px; cursor:pointer; letter-spacing:4px; transition:.2s;
+}
+.login-box .btn-login:hover { background:var(--green-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+.login-box .hint {
+  margin-top:22px; background:#fff8e1; padding:14px 18px; border-radius:10px;
+  font-size:1.1rem; color:#555; line-height:2; border:1px solid #ffe0b2;
+}
+.alert-danger { font-size:1.25rem; padding:14px; border-radius:10px; }
+</style>
+</head>
+<body>
+<div class="login-box">
+  <h2>智慧健康图书馆</h2>
+  <p class="sub">欢迎使用，请登录您的账号</p>
+  {% if error %}<div class="alert alert-danger text-center">{{ error }}</div>{% endif %}
+  <form method="POST">{% csrf_token %}
+    <label for="id_username">用户名</label>
+    <input type="text" name="username" id="id_username" placeholder="请输入用户名" required autofocus>
+    <label for="id_password">密码</label>
+    <input type="password" name="password" id="id_password" placeholder="请输入密码" required>
+    <button type="submit" class="btn-login">登 录</button>
+  </form>
+  <div class="hint">
+    <strong>测试账号</strong><br>
+    管理员：admin / admin123<br>
+    老年用户：elder_li / pass123<br>
+    馆员：librarian / pass123
+  </div>
+</div>
+</body>
+</html>
